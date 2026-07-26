@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>GlowUp AI — администратор</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/admin.js?v=3" defer></script>
+</head>
+<body>
+<section id="adminLoginView" class="authpage">
+  <div class="card authcard">
+    <div class="brand"><span class="logo">✦</span><span>GlowUp AI</span></div>
+    <h1 style="font-size:38px">Вход администратора</h1>
+    <p class="muted">Пользователи сайта и администратор работают с одной серверной базой.</p>
+    <form id="adminLoginForm">
+      <div class="field"><label for="adminEmail">Email администратора</label><input id="adminEmail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="adminPassword">Пароль</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit" style="width:100%">Войти</button>
+    </form>
+    <div id="adminLoginResult"></div>
+  </div>
+</section>
+
+<div id="adminApp" class="hidden">
+  <nav class="nav">
+    <div class="wrap navin">
+      <a class="brand" href="/"><span class="logo">✦</span><span>GlowUp AI · Администратор</span></a>
+      <div class="actions" style="margin:0">
+        <a class="btn2" href="/" target="_blank" rel="noopener">Открыть сайт</a>
+        <button class="btn2" id="adminLogout">Выйти</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap adminwrap">
+    <div class="adminhead">
+      <div>
+        <div class="eyebrow">Управление доступом</div>
+        <h1 style="font-size:48px;margin-bottom:8px">Панель администратора</h1>
+        <div class="muted">Поддержка: +7 918 494-34-11</div>
+        <div id="systemStatus" style="margin-top:10px"></div>
+      </div>
+      <button class="btn2" id="refreshUsers">Обновить список</button>
+    </div>
+
+    <div class="adminlayout">
+      <section class="panel">
+        <h2 style="font-size:28px;margin-top:0">Добавить пользователя</h2>
+        <form id="addUserForm">
+          <div class="field"><label for="email">Email пользователя</label><input id="email" type="email" required placeholder="user@example.com"></div>
+          <div class="field"><label for="name">Имя</label><input id="name" placeholder="Необязательно"></div>
+          <div class="field"><label for="planDays">Тариф</label>
+            <select id="planDays">
+              <option value="7">Бесплатный анализ — доступ 7 дней</option>
+              <option value="30" selected>30 дней — 699 ₽</option>
+              <option value="60">60 дней — 1 290 ₽</option>
+              <option value="365">365 дней — 5 490 ₽</option>
+            </select>
+          </div>
+          <div class="field"><label for="startDate">Дата начала</label><input id="startDate" type="date" required></div>
+          <div class="field">
+            <label for="accessCode">Пароль/код пользователя</label>
+            <div class="inlinefield">
+              <input id="accessCode" minlength="6" maxlength="64" placeholder="Оставьте пустым для автоматического кода">
+              <button class="btn2" id="generateCode" type="button">Создать</button>
+            </div>
+          </div>
+          <button class="btn" type="submit" style="width:100%">Сохранить и открыть доступ</button>
+        </form>
+        <div id="addUserResult"></div>
+        <div class="notice">После добавления передайте пользователю email и пароль/код. Он войдёт на обычном сайте и будет автоматически переведён в личный кабинет.</div>
+      </section>
+
+      <section class="panel">
+        <div class="toprow">
+          <div><h2 style="font-size:28px;margin:0">Пользователи</h2><div class="muted" id="countLabel"></div></div>
+        </div>
+        <div class="tablewrap" style="margin-top:16px">
+          <table>
+            <thead><tr><th>Email</th><th>Имя</th><th>Тариф</th><th>Доступ до</th><th>Статус</th><th>Программа</th><th>Действия</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

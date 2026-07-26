@@ -1,0 +1,12 @@
+ВАЖНО ДЛЯ GITHUB
+
+Распакуйте ZIP и загрузите ВСЕ файлы и папки из него в корень репозитория.
+Не загружайте сам ZIP как единственный файл.
+
+В корне должны быть server.js, app.js, package.json и папка public.
+Дополнительные копии index.html, admin.html, styles.css и JavaScript-файлов в корне оставьте — это резерв для Render.
+
+В Render:
+Build Command: npm install --omit=dev --no-audit --no-fund
+Start Command: npm start
+Root Directory: пусто

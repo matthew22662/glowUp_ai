@@ -2,13 +2,18 @@
 
 const { Pool } = require("pg");
 
+async function createMemoryDatabase(nodeEnv, reason = "configured") {
+  const { newDb } = require("pg-mem");
+  const memory = newDb({ autoCreateForeignKeyIndices: true });
+  const adapter = memory.adapters.createPg();
+  const pool = new adapter.Pool();
+  const mode = nodeEnv === "test" ? "memory-test" : reason === "fallback" ? "memory-fallback" : "memory-demo";
+  return { pool, mode };
+}
+
 async function createDatabase(config) {
   if (config.useMemoryDatabase) {
-    const { newDb } = require("pg-mem");
-    const memory = newDb({ autoCreateForeignKeyIndices: true });
-    const adapter = memory.adapters.createPg();
-    const pool = new adapter.Pool();
-    return { pool, mode: config.nodeEnv === "test" ? "memory-test" : "memory-demo" };
+    return createMemoryDatabase(config.nodeEnv);
   }
 
   const isLocal = /localhost|127\.0\.0\.1/i.test(config.databaseUrl);
@@ -30,8 +35,19 @@ async function createDatabase(config) {
     }));
   });
 
-  await pool.query("SELECT 1");
-  return { pool, mode: "postgres" };
+  try {
+    await pool.query("SELECT 1");
+    return { pool, mode: "postgres" };
+  } catch (error) {
+    try { await pool.end(); } catch {}
+    if (config.requireDatabase) throw error;
+    console.warn(JSON.stringify({
+      level: "warn",
+      event: "postgres_unavailable_memory_fallback",
+      message: error?.message
+    }));
+    return createMemoryDatabase(config.nodeEnv, "fallback");
+  }
 }
 
 async function withTransaction(pool, callback) {
@@ -49,4 +65,4 @@ async function withTransaction(pool, callback) {
   }
 }
 
-module.exports = { createDatabase, withTransaction };
+module.exports = { createDatabase, createMemoryDatabase, withTransaction };

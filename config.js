@@ -29,9 +29,10 @@ function loadConfig() {
   const nodeEnv = readString("NODE_ENV", "development");
   const isProduction = nodeEnv === "production";
   const databaseUrl = readString("DATABASE_URL");
+  const requireDatabase = readBool("REQUIRE_DATABASE", false);
 
-  // These defaults make the project start immediately after deployment.
-  // Override them in Render Environment when a persistent database is ready.
+  // Safe defaults let Render start the service even when Environment is empty.
+  // For production, replace these values in Render after the first successful deploy.
   const appSecret = readString(
     "APP_SECRET",
     "GlowUp-AI-2026-default-app-secret-change-after-deploy"
@@ -40,8 +41,8 @@ function loadConfig() {
   const adminPassword = readString("ADMIN_PASSWORD", "GlowUpAdmin!2026");
   const openaiApiKey = readString("OPENAI_API_KEY");
 
-  const useMemoryDatabase =
-    nodeEnv === "test" || readBool("USE_MEMORY_DATABASE", !databaseUrl);
+  const forceMemory = readBool("USE_MEMORY_DATABASE", !databaseUrl);
+  const useMemoryDatabase = nodeEnv === "test" || forceMemory || !databaseUrl;
 
   const config = {
     nodeEnv,
@@ -51,6 +52,7 @@ function loadConfig() {
     adminEmail,
     adminPassword,
     databaseUrl,
+    requireDatabase,
     databasePoolMax: Math.max(1, Math.min(20, readInt("DATABASE_POOL_MAX", 8))),
     openaiApiKey,
     openaiVisionModel: readString("OPENAI_VISION_MODEL", "gpt-5-mini"),
@@ -66,7 +68,7 @@ function loadConfig() {
   };
 
   const missing = [];
-  if (!config.useMemoryDatabase && !databaseUrl) missing.push("DATABASE_URL");
+  if (requireDatabase && !databaseUrl) missing.push("DATABASE_URL");
   if (!appSecret || appSecret.length < 32) missing.push("APP_SECRET (минимум 32 символа)");
   if (!adminEmail) missing.push("ADMIN_EMAIL");
   if (!adminPassword || adminPassword.length < 10) missing.push("ADMIN_PASSWORD (минимум 10 символов)");
@@ -78,9 +80,9 @@ function loadConfig() {
     throw error;
   }
 
-  config.adminJwtSecret = deriveSecret(appSecret, "glowup-admin-jwt-v9");
-  config.userJwtSecret = deriveSecret(appSecret, "glowup-user-jwt-v9");
-  config.ipHashSecret = deriveSecret(appSecret, "glowup-ip-hash-v9");
+  config.adminJwtSecret = deriveSecret(appSecret, "glowup-admin-jwt-v10");
+  config.userJwtSecret = deriveSecret(appSecret, "glowup-user-jwt-v10");
+  config.ipHashSecret = deriveSecret(appSecret, "glowup-ip-hash-v10");
 
   return Object.freeze(config);
 }

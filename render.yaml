@@ -3,7 +3,7 @@ services:
     name: glowup-ai-official
     runtime: node
     plan: free
-    buildCommand: npm install --omit=dev
+    buildCommand: npm install --omit=dev --no-audit --no-fund
     startCommand: npm start
     healthCheckPath: /health
     autoDeployTrigger: commit
@@ -12,6 +12,8 @@ services:
         value: production
       - key: USE_MEMORY_DATABASE
         value: "true"
+      - key: REQUIRE_DATABASE
+        value: "false"
       - key: APP_SECRET
         generateValue: true
       - key: ADMIN_EMAIL

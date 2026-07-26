@@ -1,8 +1,8 @@
 {
   "name": "glowup-ai-production",
-  "version": "9.0.0",
+  "version": "11.0.0",
   "private": true,
-  "description": "GlowUp AI V9: zero-config Render deployment, admin panel, client cabinet, optional PostgreSQL and AI analysis.",
+  "description": "GlowUp AI V11: Render-safe deployment with duplicated static assets and automatic public-directory detection.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

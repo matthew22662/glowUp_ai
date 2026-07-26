@@ -12,12 +12,53 @@ const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const OpenAI = require("openai");
 
-const { createDatabase, withTransaction } = require("./db");
+const { createDatabase, createMemoryDatabase, withTransaction } = require("./db");
 const { runMigrations, bootstrapAdmin } = require("./migrations");
 const { AppError, assert } = require("./errors");
 const { normalizeEmail } = require("./config");
 
-const PUBLIC_DIR = path.join(__dirname, "public");
+const REQUIRED_PUBLIC_FILES = [
+  "index.html", "admin.html", "dashboard.html", "onboarding.html",
+  "site.js", "admin.js", "dashboard.js", "onboarding.js", "styles.css"
+];
+
+function hasRequiredPublicFiles(directory) {
+  return REQUIRED_PUBLIC_FILES.every((name) => fs.existsSync(path.join(directory, name)));
+}
+
+function publicDirectoryCandidates() {
+  const roots = [...new Set([__dirname, process.cwd()].map((item) => path.resolve(item)))];
+  const candidates = [];
+
+  for (const root of roots) {
+    candidates.push(path.join(root, "public"), root);
+    try {
+      for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+        const child = path.join(root, entry.name);
+        candidates.push(path.join(child, "public"), child);
+      }
+    } catch {}
+  }
+
+  return [...new Set(candidates.map((item) => path.resolve(item)))];
+}
+
+function resolvePublicDirectory() {
+  const candidates = publicDirectoryCandidates();
+  const found = candidates.find(hasRequiredPublicFiles);
+  if (found) return found;
+
+  const details = candidates.map((directory) => {
+    const missing = REQUIRED_PUBLIC_FILES.filter((name) => !fs.existsSync(path.join(directory, name)));
+    return `${directory}: ${missing.join(", ")}`;
+  });
+  const error = new Error(`Отсутствуют файлы сайта. Проверены папки: ${details.join(" | ")}`);
+  error.code = "PUBLIC_FILES_MISSING";
+  throw error;
+}
+
+const PUBLIC_DIR = resolvePublicDirectory();
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 function asyncRoute(handler) {
@@ -115,12 +156,12 @@ async function audit(pool, config, req, action, details = {}) {
 }
 
 function verifyPublicFiles() {
-  const required = [
-    "index.html", "admin.html", "dashboard.html", "onboarding.html",
-    "site.js", "admin.js", "dashboard.js", "onboarding.js", "styles.css"
-  ];
-  const missing = required.filter((name) => !fs.existsSync(path.join(PUBLIC_DIR, name)));
-  if (missing.length) throw new Error(`Отсутствуют файлы сайта: ${missing.join(", ")}`);
+  const missing = REQUIRED_PUBLIC_FILES.filter((name) => !fs.existsSync(path.join(PUBLIC_DIR, name)));
+  if (missing.length) {
+    const error = new Error(`Отсутствуют файлы сайта: ${missing.join(", ")}`);
+    error.code = "PUBLIC_FILES_MISSING";
+    throw error;
+  }
 }
 
 function createUpload() {
@@ -226,9 +267,24 @@ function normalizeAnalysis(input) {
 
 async function createApplication(config, dependencies = {}) {
   verifyPublicFiles();
-  const { pool, mode: databaseMode } = await createDatabase(config);
-  await runMigrations(pool);
-  await bootstrapAdmin(pool, config, crypto);
+  let { pool, mode: databaseMode } = await createDatabase(config);
+  try {
+    await runMigrations(pool);
+    await bootstrapAdmin(pool, config, crypto);
+  } catch (error) {
+    if (databaseMode !== "postgres" || config.requireDatabase) throw error;
+    try { await pool.end(); } catch {}
+    console.warn(JSON.stringify({
+      level: "warn",
+      event: "postgres_migration_failed_memory_fallback",
+      message: error?.message
+    }));
+    const fallback = await createMemoryDatabase(config.nodeEnv, "fallback");
+    pool = fallback.pool;
+    databaseMode = fallback.mode;
+    await runMigrations(pool);
+    await bootstrapAdmin(pool, config, crypto);
+  }
 
   const openai = dependencies.openai || (config.openaiApiKey ? new OpenAI({
     apiKey: config.openaiApiKey,
@@ -351,7 +407,7 @@ async function createApplication(config, dependencies = {}) {
     await pool.query("SELECT 1");
     res.json({
       ok: true,
-      version: "5.0.0",
+      version: "10.0.0",
       databaseMode,
       persistentDatabase: databaseMode === "postgres",
       aiEnabled: Boolean(openai),
@@ -362,7 +418,7 @@ async function createApplication(config, dependencies = {}) {
   app.get("/api/status", (_req, res) => {
     res.json({
       ok: true,
-      version: "5.0.0",
+      version: "10.0.0",
       persistentDatabase: databaseMode === "postgres",
       databaseMode,
       aiEnabled: Boolean(openai),

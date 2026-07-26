@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Фото и персональный анализ — GlowUp AI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <script src="/onboarding.js?v=3" defer></script>
+</head>
+<body>
+<nav class="nav">
+  <div class="wrap navin">
+    <a class="brand" href="/cabinet"><span class="logo">✦</span><span>GlowUp AI · Анализ</span></a>
+    <a class="btn2" href="/cabinet">В кабинет</a>
+  </div>
+</nav>
+
+<main class="wrap dashboard">
+  <div class="adminhead">
+    <div>
+      <div class="eyebrow">Персонализация</div>
+      <h1 style="font-size:50px;margin-bottom:8px">Фото и анкета</h1>
+      <div class="muted">Разбор без рейтинга привлекательности и без медицинских диагнозов.</div>
+    </div>
+  </div>
+
+  <div class="onboardinggrid">
+    <section class="panel">
+      <h2 style="font-size:28px;margin-top:0">1. Фотография</h2>
+      <label class="uploadbox" id="uploadBox">
+        <img id="photoPreview" alt="Предпросмотр фотографии">
+        <div class="uploadcopy">
+          <div style="font-size:48px">📷</div>
+          <b>Выберите фотографию</b>
+          <p class="muted">JPG, PNG или WEBP, до 6 МБ. Лучше — анфас, естественный свет, без фильтров.</p>
+          <span class="btn2">Добавить фото</span>
+        </div>
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="notice">Фотография отправляется на сервер только после вашего согласия. В этой версии сервис предназначен для пользователей 18+.</div>
+    </section>
+
+    <section class="panel">
+      <h2 style="font-size:28px;margin-top:0">2. Анкета</h2>
+      <form id="profileForm">
+        <div class="grid3" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="age">Возраст</label><input id="age" type="number" min="18" max="90" required></div>
+          <div class="field"><label for="availableMinutes">Минут в день</label><select id="availableMinutes"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div>
+          <div class="field"><label for="height">Рост, см</label><input id="height" type="number" min="120" max="230"></div>
+          <div class="field"><label for="weight">Вес, кг</label><input id="weight" type="number" min="35" max="250"></div>
+          <div class="field"><label for="activity">Активность</label><select id="activity"><option value="low">Почти не тренируюсь</option><option value="medium">1–2 раза в неделю</option><option value="high">3+ раза в неделю</option></select></div>
+          <div class="field"><label for="sleepHours">Сон, часов</label><input id="sleepHours" type="number" min="3" max="12" step="0.5"></div>
+        </div>
+
+        <div class="field"><label for="goal">Главная цель</label>
+          <select id="goal">
+            <option value="all">Комплексное улучшение</option>
+            <option value="shape">Физическая форма</option>
+            <option value="posture">Осанка</option>
+            <option value="style">Стиль и презентация</option>
+            <option value="routine">Режим и привычки</option>
+          </select>
+        </div>
+
+        <div class="field"><label for="notes">Что хотите улучшить?</label><input id="notes" maxlength="1000" placeholder="Например: осанку, стиль одежды, режим и физическую форму"></div>
+
+        <label class="checkboxrow"><input id="confirmedAdult" type="checkbox"><span>Подтверждаю, что мне исполнилось 18 лет.</span></label>
+        <label class="checkboxrow"><input id="consentPhotoAnalysis" type="checkbox"><span>Даю согласие на отправку фотографии для автоматического анализа и понимаю, что сервис не ставит медицинских диагнозов.</span></label>
+
+        <button class="btn" type="submit" style="width:100%">Сохранить анкету</button>
+      </form>
+      <div id="profileResult"></div>
+
+      <button class="btn" id="analyzeButton" style="width:100%;margin-top:12px">Проанализировать фото</button>
+      <div id="aiConnectionNotice" class="status warn">Проверяем подключение AI…</div>
+      <div id="analysisStatus"></div>
+    </section>
+  </div>
+
+  <section id="analysisSection" class="panel hidden" style="margin-top:18px">
+    <div class="eyebrow">Результат</div>
+    <h2 style="font-size:34px">Персональный разбор</h2>
+    <p id="analysisSummary" class="lead" style="font-size:16px"></p>
+    <div id="presentationGrid" class="analysisgrid"></div>
+
+    <h2 style="font-size:28px;margin-top:28px">Советы для фотографии</h2>
+    <div id="photoTips" class="tasks"></div>
+
+    <h2 style="font-size:28px;margin-top:28px">План на первые 7 дней</h2>
+    <div id="first7Days" class="daylist"></div>
+
+    <h2 style="font-size:28px;margin-top:28px">Основные привычки</h2>
+    <div id="habits" class="tasks"></div>
+
+    <div id="analysisDisclaimer" class="notice"></div>
+  </section>
+</main>
+</body>
+</html>
